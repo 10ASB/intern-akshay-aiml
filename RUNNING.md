@@ -42,5 +42,5 @@ Run each Python filename with `python filename.py`. For notebooks, launch `jupyt
 
 Day 9 also accepts `python day9.py --summary`. For manual testing on Day 10, stop the check first. Run `python -m uvicorn api.main:app` and `python -m streamlit run app.py` in separate terminals. Day 16 serves a simple formula with `python -m uvicorn lab:app`. Open http://127.0.0.1:8000/docs to try the endpoints.
 
-Days 14 and 15 cover text classification and retrieval baselines. Days 18–20 use synthetic features or example counts. No original glass bottle image model is bundled.
+Days 14 and 15 cover text classification and retrieval baselines. For Days 18–20 follow the [real MVTec setup](PRACTICALS.md#mvtec-ad-glass-bottle-inspection) before running the scripts.
 
