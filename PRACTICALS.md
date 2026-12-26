@@ -1,6 +1,6 @@
 # 20-day AI and ML practical guide
 
-These are supplementary implementations of the [internship roadmap](README.md). Use [RUNNING.md](RUNNING.md) for the original scripts, notebooks and synthetic setup. The links below point to the tested additions. The Dockerfile passed a syntax and command check only. No container engine was available.
+These are supplementary implementations of the [internship roadmap](README.md). Use [RUNNING.md](RUNNING.md) for the original scripts, notebooks and synthetic setup. The links below point to the tested additions. [Docker verification](https://github.com/10ASB/day16-model-deployment/actions/runs/51930925774) passed on GitHub Actions, including readiness, an 8 km prediction of 26 minutes and HTTP 422 for negative distance.
 
 ## Setup
 
@@ -12,7 +12,7 @@ python -m pip install torch torchvision --index-url https://download.pytorch.org
 python -m pip install transformers==4.57.3 sentencepiece fastapi uvicorn httpx streamlit joblib mlflow-skinny shap pillow
 ```
 
-Run `python practical.py` unless a different command is shown below. Use a scratch checkout and keep CSVs, weights, feature files, plots and experiment databases local. Scripts can replace their generated outputs.
+For Days 18–20 follow the MVTec section below. Otherwise run `python practical.py` unless a different command is shown below. Use a scratch checkout and keep CSVs, weights, feature files, plots and experiment databases local. Scripts can replace their generated outputs.
 
 | Day | Exercise | Commit |
 |---|---|---|
@@ -33,9 +33,9 @@ Run `python practical.py` unless a different command is shown below. Use a scrat
 | [15](https://github.com/10ASB/day15-llm-embeddings-rag) | Retrieve embedded notes and generate answers with FLAN-T5 | [practical.py](https://github.com/10ASB/day15-llm-embeddings-rag/commit/b2887162474e3023d8f3501f103cd73cc7d730df)  |
 | [16](https://github.com/10ASB/day16-model-deployment) | Serialize a trained estimator and serve predictions through FastAPI and Streamlit | [practical.py](https://github.com/10ASB/day16-model-deployment/commit/c089df347a63c5120b45ca5e4aadc000cbeade88) [Dockerfile](https://github.com/10ASB/day16-model-deployment/commit/807db4dfd500f7719eab22350b57514278bda89f) |
 | [17](https://github.com/10ASB/day17-mlops-responsible-ai) | Log five-zone recall, drift and verified SHAP contributions in MLflow | [practical.py](https://github.com/10ASB/day17-mlops-responsible-ai/commit/1ac9cb54f36f08880ca24ca797cf09f41249e2fb)  |
-| [18](https://github.com/10ASB/day18-capstone-build) | Extract glass bottle features and establish a validation baseline | [practical.py](https://github.com/10ASB/day18-capstone-build/commit/1b0234c891a040968d0997f45eebdf4329b043eb)  |
-| [19](https://github.com/10ASB/day19-capstone-evaluation) | Tune the defect threshold on validation data and export held-out results | [practical.py](https://github.com/10ASB/day19-capstone-evaluation/commit/c392cfedeb8d697345b20cf8992a04ea1c8f3b1d)  |
-| [20](https://github.com/10ASB/day20-final-demo) | Present the held-out defect report and classify uploaded images locally | [practical.py](https://github.com/10ASB/day20-final-demo/commit/ed08a66e2621883773151d0f3129acb0f7b9b985)  |
+| [18](https://github.com/10ASB/day18-capstone-build) | Extract glass bottle features | [practical.py](https://github.com/10ASB/day18-capstone-build/commit/bb1d794c98857b8f6771a5376c6fbccb78ddd3a8) [lab.py](https://github.com/10ASB/day18-capstone-build/commit/a13a9b158d5056e7e22c28e242de1533f20055a7) |
+| [19](https://github.com/10ASB/day19-capstone-evaluation) | Calibrate and evaluate anomaly detection | [practical.py](https://github.com/10ASB/day19-capstone-evaluation/commit/ee6c478fbe697027ea5b3b73ab1e53fa948bde4e) [lab.py](https://github.com/10ASB/day19-capstone-evaluation/commit/c63d1166a8ecbb030c7f3da9e569513123963ce1) |
+| [20](https://github.com/10ASB/day20-final-demo) | Inspect glass bottle images and verify results | [practical.py](https://github.com/10ASB/day20-final-demo/commit/565b04969e29c996dd9d988dd4990f61f1943e58) [lab.py](https://github.com/10ASB/day20-final-demo/commit/5ddd488b525626a167e92b5e6383c948057e61c9) |
 
 ## Week 1 · Foundations
 
@@ -63,11 +63,37 @@ Run `python practical.py` unless a different command is shown below. Use a scrat
 
 ## Week 4 · Deployment and capstone
 
-- Day 16 runs training and endpoint checks with `python practical.py`. Start `python -m uvicorn practical:app` and in another terminal run `python -m streamlit run practical.py -- ui`. The local UI returned 20 minutes for 5 km. Load only locally generated joblib files. Optional Docker commands for the API are `docker build -t trip-demo .` and `docker run --rm -p 127.0.0.1:8000:8000 trip-demo`. Image build and launch remain unverified.
+- Day 16 runs training and endpoint checks with `python practical.py`. Start `python -m uvicorn practical:app` and in another terminal run `python -m streamlit run practical.py -- ui`. The local UI returned 20 minutes for 5 km. Load only locally generated joblib files. Optional Docker commands for the API are `docker build -t trip-demo .` and `docker run --rm -p 127.0.0.1:8000:8000 trip-demo`. The build and live API checks passed.
 - Day 17 writes a local MLflow SQLite database. Compare recall by warehouse zone and standardized distance drift. SHAP contributions plus the base value are checked against predicted probabilities. A disparity warrants investigation into sample sizes, mix and error costs.
-- Day 18 runs a synthetic glass bottle sketch demo by default. For authorized real images use `python practical.py IMAGE_ROOT` with separate train, val and test directories each containing good and anomaly subdirectories. This is a supervised split, not the raw MVTec layout. Keep duplicate images and related variants out of different splits. The exercise extracts frozen ResNet18 features and writes features.npz.
-- Day 19 runs `python practical.py PATH_TO_DAY18/features.npz`. Choose regularization and threshold by validation F1. Evaluate the selected model once on test data and copy demo.npz to Day 20 locally.
-- Day 20 runs `python practical.py` for the report and inference smoke test. Run `python -m streamlit run practical.py` for the dashboard. Present the source label, matrix, missed defects and false alarms. Explain why lowering the threshold may increase recall at the cost of extra inspections. Reviewers should check data provenance, split independence and how the threshold was selected.
+## MVTec AD glass bottle inspection
 
-The end-to-end test used generated sketches. Its scores are unsuitable for claims about real glass bottle inspection. No original internship images, private datasets or model checkpoints are included. Live presentations, team feedback and viva assessment remain outside this code exercise.
+Obtain the [official MVTec AD dataset](https://www.mvtec.com/research-teaching/datasets/mvtec-ad) under its noncommercial terms. Extract the glass bottle category outside Git. Keep all images, masks, weights and NPZ artifacts local. The scripts require the original split and use no synthetic fallback.
+
+Tested with Python 3.12.16, PyTorch 2.16.0+cpu and torchvision 0.29.2+cpu. The first use of ResNet18 downloads ImageNet weights unless cached.
+
+```bash
+python -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+python -m pip install numpy pillow scikit-learn streamlit
+```
+
+Run each step from its repository root.
+
+- [Day 18](https://github.com/10ASB/day18-capstone-build) — Run `python lab.py /path/to/bottle` to audit images and masks. Run `python practical.py /path/to/bottle` to create `mvtec_features.npz`. The folder must contain the official train, test and ground_truth directories. The extractor checks image counts and duplicate pixels.
+- [Day 19](https://github.com/10ASB/day19-capstone-evaluation) — Run `python practical.py ../day18-capstone-build/mvtec_features.npz` to write `mvtec_model.npz`. Run `python lab.py` to inspect distances by defect type.
+- [Day 20](https://github.com/10ASB/day20-final-demo) — Copy `mvtec_model.npz` from Day 19 into the Day 20 checkout. Run `python practical.py /path/to/bottle` to recompute and compare all 83 scores. Run `python lab.py` for JSON or `python -m streamlit run practical.py` for the dashboard.
+
+### Method and measured results
+
+A frozen ImageNet ResNet18 provides layer 2 and 3 features on a 14×14 grid. Each patch is compared with normal examples at the same position. The score averages the three largest patch distances. Higher means more unusual. Masks are checked only for data integrity.
+
+Of 209 good training images, 169 form the reference bank and 40 calibrate the threshold (seed 42). The upper 95th percentile using NumPy's higher rule gave 0.06938789. Only scores above the threshold trigger a defect flag. The threshold was fixed before scoring the 83 official test images.
+
+| Group | Test images | Flagged |
+|---|---:|---:|
+| Good | 20 | 0 |
+| Broken large | 20 | 20 |
+| Broken small | 22 | 22 |
+| Contamination | 21 | 21 |
+
+Image-level accuracy, anomaly precision, recall, F1 and ROC AUC were all 1.00 on this split. Recomputing from all 83 images matched the saved scores. This is a new benchmark run using aligned top-down images. It does not reproduce a previous supervised split or establish performance under other lighting, cameras or defect types. No pixel-level localization metric was evaluated.
 
